@@ -1,7 +1,7 @@
 #include "int/trap.h"
-#include "drivers/sbi/uart.h"
+#include "sbi/uart.h"
 #include "control/power.h"
-#include "drivers/sbi/time.h"
+#include "sbi/time.h"
 #include "int/plic.h"
 #include "int/s_trap.h"
 #include "hal_api.h"
@@ -22,17 +22,17 @@ __attribute__((always_inline)) inline static void set_protocol_2_color() {
 __attribute__((awlays_inline)) inline static void set_protocol_3_color() {
   console_set_color(BG_RED);
 }
-void hal_trap_init(unsigned long hartid,uint8_t secondary_hart) {
-  volatile reg_t id = hartid;
+void hal_trap_init(unsigned long core_id,uint8_t secondary_core) {
+  volatile reg_t id = core_id;
   time_call(INTERVAL);
-  asm volatile("csrw stvec,%0" ::"r"(((uintn_t)s_trap)));
+  asm volatile("csrw stvec,%0" ::"r"(((reg_t)s_trap)));
   volatile reg_t stuff;
   asm volatile("csrr %0,sstatus" : "=r"(stuff) :: "memory");
   asm volatile("csrw sstatus,%0" ::"r"((stuff | SIE)) : "memory");
   asm volatile("csrw sip,zero");
   stuff = 0;
   asm volatile("csrr %0,sie" : "=r"(stuff) :: "memory");
-  if (!secondary_hart){
+  if (!secondary_core){
     stuff |= SIE_SSIE | SIE_SEIE | SIE_STIE; 
   }else{
     stuff |= SIE_SSIE;

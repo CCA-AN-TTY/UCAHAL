@@ -1,7 +1,7 @@
 #ifndef S_TRAP_H
 #define S_TRAP_H
 
-struct context {
+typedef struct context {
   unsigned long ra;
   unsigned long sp;
   unsigned long s0;
@@ -16,7 +16,7 @@ struct context {
   unsigned long s9;
   unsigned long s10;
   unsigned long s11;
-} __attribute__((packed));
+} __attribute__((packed)) context;
 
 extern __attribute__((awlays_inline)) inline void s_trap();
 extern __attribute__((always_inline)) inline void switch_context(struct context* old,struct context* nw);

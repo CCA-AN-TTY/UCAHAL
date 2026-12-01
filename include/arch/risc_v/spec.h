@@ -14,6 +14,8 @@ typedef struct{
   reg_t sp;
 }main_registers_t;
 
+
+
 typedef struct core_info_t core_info_t;
 
 extern __attribute__ ((always_inline)) inline void reg_snapshot();

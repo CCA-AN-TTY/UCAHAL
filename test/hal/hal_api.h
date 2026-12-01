@@ -37,7 +37,7 @@ typedef struct __attribute__ ((aligned(64))) core_info_t{
   uintn_t  cpu_id;
   void* tlsf_base;
   main_registers_t* main_registers;
-  uint8_t  core_info[(64-(((BIT_LEN<<3)*6)&63))]; 
+  uint8_t  core_info[(64-(((BIT_LEN>>3)*6)&63))]; 
 }core_info_t;
 
 
@@ -52,11 +52,11 @@ extern uint8_t flags;
 
 
 extern  int hal_console_init(void);
-extern  __attribute__((no_inline)) void hal_trap_init(unsigned long hartid,uint8_t secondary_hart);
+extern  __attribute__((no_inline)) void hal_trap_init(unsigned long core_id,uint8_t secondary_core);
 
 // Topological-Semantic Mechanism Pointer (TSMP)
 
-extern void hal_init(uintn_t core_id,void* TSMP);
+extern void hal_init(reg_t core_id,void* TSMP);
 
 extern uint8_t highest_bit_index_64(uint64_t x);
 
@@ -68,14 +68,15 @@ extern uint8_t highest_bit_index_32(uint32_t v);
 
 
 
-extern void console_putc(char c);
-extern void console_putstr(const char* str);
-extern void console_putln(const char* str);
-extern void console_puthex(uintn_t hex);
-extern void console_reset_color();
-extern void console_putbin(unsigned char val);
-extern void console_write(char *args[], int argc);
-extern void console_set_color(char* color);
+extern void  console_putc(char c);
+extern void  console_putstr(const char* str);
+extern void  console_putln(const char* str);
+extern void  console_puthex(uintn_t hex);
+extern void  console_reset_color();
+extern void  console_putbin(unsigned char val);
+extern void  console_write(char *args[], int argc);
+extern void  console_set_color(char* color);
+extern char* console_input(char* str_ptr,uint16_t size);
 
 
 //WIP
@@ -91,5 +92,8 @@ extern int hal_disk_status(void);
 extern int hal_disk_read(uint8_t* buffer, uintn_t sector_lba, uintn_t count);
 extern int hal_disk_write(const uint8_t* buffer, uintn_t sector_lba, uintn_t count);
 // WIP
+
+extern inline void memset(void *from, unsigned char val, uintn_t len);
+
 
 #endif  //HAL_API_H

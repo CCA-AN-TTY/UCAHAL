@@ -1,6 +1,8 @@
 #ifndef SBI_H
 #define SBI_H
 
+#include "hal_api.h"
+
 #define SBI_BASE_EXTENTION 0x10 //EID
 
 #define DBCN 0x4442434E //EID
@@ -31,14 +33,14 @@ typedef enum : long {
 } sbi_error_t;
 
 typedef struct {
-  unsigned long a0;
-  unsigned long a1;
-  unsigned long a2;
-  unsigned long a3;
-  unsigned long a4;
-  unsigned long a5;
-  unsigned long FID;
-  unsigned long EID; 
+  reg_t a0;
+  reg_t a1;
+  reg_t a2;
+  reg_t a3;
+  reg_t a4;
+  reg_t a5;
+  reg_t FID;
+  reg_t EID; 
 } sbi_args_t;
 
 typedef struct{

@@ -2,3 +2,12 @@ bin/
 *.o
 *.a
 *.elf
+*.dts
+*.dtb
+*.bin
+
+test/bios/
+
+boot/uefi
+ui/
+docs/contributing.txt 

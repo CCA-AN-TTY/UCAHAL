@@ -26,13 +26,13 @@ _start:
   
   j hal_init
 
-  
+
 
 
 .section .data
   is_main: .word 0x00
 
 .section .bss
-.align 16
+.align 8
 .space 4096*10
 _stack_top:

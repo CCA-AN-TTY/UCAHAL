@@ -1,16 +1,22 @@
-#include "drivers/sbi/uart.h"
-#include "drivers/sbi/sbi.h"
+#include "sbi/uart.h"
+#include "sbi/sbi.h"
 #include "../cmd.h"
 #include "../kmain.h"
 #define CONSOLE_BUFF_LEN 128
 
-char console_buff [CONSOLE_BUFF_LEN];
+char console_buff [CONSOLE_BUFF_LEN<<1];
 char text_buff    [CONSOLE_BUFF_LEN<<1];
 char command_buff [CONSOLE_BUFF_LEN<<1];
+
+int (*processing_func)(char* buff,uint16_t curr_pos);
+int (*past_processing_func)(char* buff,uint16_t curr_pos);
+
+//curr_pos is the length of the buffer
 
 inline int hal_console_init(){
   *UART_REG_RXCTRL = 1; 
   *UART_REG_IE     = 2;
+  processing_func = command;
   return 0;
 }
 
@@ -54,12 +60,15 @@ void console_putln(const char *str) {
 }
 uint32_t char_pos=0;
 uint32_t t_pos=0;
+
 __attribute__((retain)) inline void execute_command(char* buff,uint16_t char_p){
   if (  text_buff[t_pos]=='\n' || text_buff[t_pos] == '\r'){
     text_buff[t_pos]='\0';
   }
   console_putstr(text_buff);
-  command(buff,char_p);
+  if(processing_func(buff,char_p)){
+    console_putln("ERROR HAPPENED WHILE PROCESSING COMMAND");
+  }
 }
 
 void console_isr(){
@@ -132,6 +141,33 @@ void console_isr(){
 
 }
 
+char* gstr;
+uint16_t gsize;
+
+static int input_processing_func(char* buff,uint16_t curr_pos){
+  uint16_t i=0;
+  if (curr_pos>gsize){
+    return 2; // small size error
+  }
+  for (uint16_t i=0;i<curr_pos;i++){
+    gstr[i]=buff[i];
+  }
+  processing_func = past_processing_func;
+  past_processing_func = 0;
+  gstr= (char*)0;
+  gsize=0;
+  //UAF protection
+
+  return 0;
+}
+
+char* console_input(char* str_ptr,uint16_t size){
+  gstr = str_ptr;
+  gsize= size;
+  past_processing_func = processing_func;
+  processing_func=input_processing_func;
+  return str_ptr;
+}
 
 void console_puthex(uintn_t val) { //for risc v 64
   const char *h = "0123456789ABCDEF";

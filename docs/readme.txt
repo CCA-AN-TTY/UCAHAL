@@ -21,9 +21,27 @@ Early Console: A standartized text output, various data formats
 Block I/O: Generic disk interface based on block reading/writing (WIP)
 Support of different BSP (for RV64 right now, WIP too)
 
+SUPPORTED:
+  RISC-V 64-bit (rv64gc)
+  RISC-V 32-bit (rv32gc)
 
 
+IN PROGRESS:
+  x86-32
 
+ROADMAP:
+  x86-64
+  AArch64 (ARM64)
+  LoongArch64
+  AArch32 (ARM32)
+  PowerPC64 (big-endian)
+  MIPS64el
+  SPARC64 (big-endian)
+
+FUTURE:
+  s390x
+  M68k
+  SH4   
 
 THIS PROJECT IS IN WORK IN PROGRESS (W.I.P.) STATE!
 

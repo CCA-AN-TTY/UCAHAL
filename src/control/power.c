@@ -1,5 +1,5 @@
 #include "hal_api.h"
-#include "drivers/sbi/sbi.h"
+#include "sbi/sbi.h"
 void hal_shutdown() { 
   sbi_args_t sbi_args;
   sbi_args.EID = SBI_SHUTDOWN_EID;

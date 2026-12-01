@@ -11,3 +11,6 @@ hal_api.c: file modified, made file more arch-agnostic.
 v 0.0.2
 refactor+bug fix: restructure to cross-arch layout (risc_v/{rv32,rv64,bsp})  
 (Developer's note: "Dear God...")
+
+v 0.0.3
+New arch: added rv32 support

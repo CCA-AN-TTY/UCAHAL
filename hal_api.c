@@ -35,6 +35,7 @@ uint8_t highest_bit_index_32(uint32_t v)
 //got from wikepedia, source: https://en.wikipedia.org/wiki/De_Bruijn_sequence
 //under CC-BY-SA 4.0 END LINE
 
+
 static const int clz64_table[64] = {
     63, 62, 61, 61, 60, 59, 59, 57,
     59, 57, 56, 55, 54, 53, 52, 50,
@@ -70,9 +71,10 @@ inline uint8_t branchless_equal_64(uint64_t num1,uint64_t num2){
 }
 
 
-void hal_init(uintn_t core_id,tsmp_t TSMP){
-  asm volatile ("FENCE.I" ::: "memory");
+void hal_init(reg_t core_id,tsmp_t TSMP){
+  console_putln("HI");
   core_info_t core_info = {0};
+  console_puthex((uintn_t)&core_info);
   core_info.core_id=core_id;
   core_info.dcache_block_size=64;
   asm volatile ("mv tp,%0" :: "r"(&core_info) : "tp","memory");
@@ -81,16 +83,17 @@ void hal_init(uintn_t core_id,tsmp_t TSMP){
   init_parse(TSMP);
   console_putln("CORE ID:");
   hal_trap_init(core_id,0);
+  console_putln("INIT SPEC");
+  
   init_spec();
 
-
-  asm volatile ("FENCE.I" ::: "memory");
+  console_putln("SET MEMORY");
 
   boot_info_t boot_info = {0};
 
   set_memory(&boot_info);
 
-  
+  console_putln("KMAIN");
   kmain(core_id,&boot_info);
 
   

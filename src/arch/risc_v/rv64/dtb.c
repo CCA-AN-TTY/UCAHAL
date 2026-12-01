@@ -9,7 +9,7 @@ static void* copy_get_dtb(uint32_t* dtb){
   }
   uint32_t totalsize = be32(dtb[1]);
   void* dt = balloc(totalsize);
-  for (uintptr_t i = 0; i<totalsize;i++){
+  for (uintn_t i = 0; i<totalsize;i++){
     ((uint8_t*)dt)[i]=((uint8_t*)dtb)[i];
   }
   uint8_t* dtb_addr = (uint8_t*)dtb;

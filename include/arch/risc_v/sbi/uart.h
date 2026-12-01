@@ -2,7 +2,7 @@
 #define UART_H
 
 #include "hal_api.h"
-#include "drivers/sbi/sbi.h"
+#include "sbi/sbi.h"
 
 #define UART0_BASE 0x10010000UL
 #define UART_REG_RXCTRL ((volatile unsigned int *)(UART0_BASE + 0x0C))
@@ -21,5 +21,6 @@ extern __attribute__((noinline)) void console_putbin(unsigned char val);
 extern __attribute__((noinline)) void console_write(char *args[], int argc);
 extern __attribute__((always_inline)) void console_set_color(char *color);
 extern __attribute__((always_inline)) void console_reset_color();
+
 
 #endif //UART_H

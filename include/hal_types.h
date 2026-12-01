@@ -29,25 +29,31 @@ typedef void (*void_func_ptr)(void);
   #define BIT_LEN 64
   #define PRIOR_BIT_LEN 63
 
+  
+
   #define NULL ((void*)0)
   #define true ((bool)1)
   #define false ((bool)0)
 
   #define ANSI
-#else if defined (__riscv) && (__riscv_xlen == 32)
+#elif defined (__riscv) && (__riscv_xlen == 32)
+  #pragma message("RV32 ON")
   typedef unsigned char uint8_t;
   typedef unsigned short uint16_t;
   typedef unsigned int uint32_t;
+  typedef unsigned long long uint64_t;
   typedef uint32_t uintn_t;
   typedef uint32_t reg_t;
   typedef signed char int8_t;
   typedef signed short int16_t;
   typedef signed int int32_t;
+  typedef signed long long int64_t; 
+  typedef reg_t size_t;
 
   typedef uint32_t uptr_t;
   #define assert(exp) ((void)0)
   #define tlsf_assert assert
-  typedef uint32_t uintmax_t;
+  typedef unsigned long long uintmax_t;   
   typedef unsigned int uintptr_t;
   typedef unsigned char bool;
   typedef int ptrdiff_t;
@@ -86,6 +92,11 @@ typedef void (*void_func_ptr)(void);
   #define BG_MAGENTA "\x1b[105m"
   #define BG_CYAN "\x1b[106m"
   #define BG_WHITE "\x1b[107m"
+
+  #define RGB(r,g,b) ("\x1b[38;2;"#r";"#g";"#b"m")
+  #define RGB_BG(r,g,b) ("\x1b[48;2;"#r";"#g";"#b"m")
+  
+
 
 #endif
 

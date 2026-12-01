@@ -1,10 +1,10 @@
-#include "drivers/sbi/time.h"
+#include "sbi/time.h"
 #include "int/trap.h"
-#include "drivers/sbi/sbi.h"
+#include "sbi/sbi.h"
 #include "hal_api.h"
 uintn_t time_int = 0;
 
-void time_call(unsigned long interval){
+void time_call(reg_t interval){
   reg_t curr_time;
   asm volatile ("csrr %0,time" : "=r"(curr_time));
   sbi_args_t sbi_args = {0};

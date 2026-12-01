@@ -18,9 +18,9 @@
     #if defined (DTB)
       #pragma message("DTB RV32 ON")
       typedef void* tsmp_t;
-      //#include "dtb.h"
+      #include "dtb.h"
     #else
-      pragma message("DTB RV32 OFF")
+      #pragma message("DTB RV32 OFF")
     #endif
   #endif 
 #endif

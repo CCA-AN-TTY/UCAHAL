@@ -21,6 +21,7 @@
     #define LOG_ERROR(msg)
 #endif
 
+
 /* The 'fdt_*' structs represent data layouts taken directly from the device tree
  * specification. In contrast the 'dtb_*' structs are for the parser.
  */
