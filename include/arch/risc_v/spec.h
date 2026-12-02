@@ -2,6 +2,7 @@
 #define SPEC_H
 
 #include "hal_types.h"
+
 typedef struct{
   reg_t a0;
   reg_t a1;

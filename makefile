@@ -1,6 +1,7 @@
 ARCH ?= rv64
 ARCH_TREE ?= risc_v
 BSP ?= sifive_fu540
+ADDONS ?= sbi
 
 
 
@@ -11,7 +12,7 @@ CSRC_C := $(shell find ./src/arch/$(ARCH_TREE)/$(ARCH) -name "*.c") \
  $(shell find ./src/ui -name "*.c") \
  ./src/arch/$(ARCH_TREE)/spec.c
  
-ifeq ($(ARCH_TREE),risc_v)
+ifeq ($(ARCH_TREE),risc_v) && ($(ADDONS),sbi)
 	CSRC_C += $(shell find ./src/arch/risc_v/sbi -name "*.c") 
 else
 endif

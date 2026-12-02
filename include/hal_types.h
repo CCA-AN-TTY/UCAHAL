@@ -2,75 +2,78 @@
 #define HAL_TYPES_H
 
 typedef void (*void_func_ptr)(void);
+  
 
-#if defined (__riscv) && (__riscv_xlen == 64)
-  typedef unsigned char uint8_t;
-  typedef unsigned short uint16_t;
-  typedef unsigned int uint32_t;
-  typedef unsigned long uint64_t;
-  typedef uint64_t uintn_t;
-  typedef uint64_t reg_t;
-  typedef unsigned long long size_t;
-  typedef signed char int8_t;
-  typedef signed short int16_t;
-  typedef signed int int32_t;
-  typedef signed long int64_t;
+#if defined (__riscv)
+  #if (__riscv_xlen == 64)
+    #pragma message("RV64 ON")
+    typedef unsigned char uint8_t;
+    typedef unsigned short uint16_t;
+    typedef unsigned int uint32_t;
+    typedef unsigned long uint64_t;
+    typedef uint64_t uintn_t;
+    typedef uint64_t reg_t;
+    typedef unsigned long long size_t;
+    typedef signed char int8_t;
+    typedef signed short int16_t;
+    typedef signed int int32_t;
+    typedef signed long int64_t;
 
-  typedef uint64_t uptr_t;
-  #define assert(exp) ((void)0)
-  #define tlsf_assert assert
-  typedef uint64_t uintmax_t;
-  typedef unsigned long long uintptr_t;
-  typedef unsigned char bool;
-  typedef long long ptrdiff_t;
-  #define CHAR_BIT 8
-  #define B_BIT ((1ULL<<63))
-  #define INTERRUPT_BIT ((1ULL << 63))
-  #define BIT_LEN 64
-  #define PRIOR_BIT_LEN 63
+    typedef uint64_t uptr_t;
+    #define assert(exp) ((void)0)
+    #define tlsf_assert assert
+    typedef uint64_t uintmax_t;
+    typedef unsigned long long uintptr_t;
+    typedef unsigned char bool;
+    typedef long long ptrdiff_t;
+    #define CHAR_BIT 8
+    #define B_BIT ((1ULL<<63))
+    #define INTERRUPT_BIT ((1ULL << 63))
+    #define BIT_LEN 64
+    #define PRIOR_BIT_LEN 63
 
   
 
-  #define NULL ((void*)0)
-  #define true ((bool)1)
-  #define false ((bool)0)
+    #define NULL ((void*)0)
+    #define true ((bool)1)
+    #define false ((bool)0)
 
-  #define ANSI
-#elif defined (__riscv) && (__riscv_xlen == 32)
-  #pragma message("RV32 ON")
-  typedef unsigned char uint8_t;
-  typedef unsigned short uint16_t;
-  typedef unsigned int uint32_t;
-  typedef unsigned long long uint64_t;
-  typedef uint32_t uintn_t;
-  typedef uint32_t reg_t;
-  typedef signed char int8_t;
-  typedef signed short int16_t;
-  typedef signed int int32_t;
-  typedef signed long long int64_t; 
-  typedef reg_t size_t;
+    #define ANSI
+  #elif (__riscv_xlen == 32)
+    #pragma message("RV32 ON")
+    typedef unsigned char uint8_t;
+    typedef unsigned short uint16_t;
+    typedef unsigned int uint32_t;
+    typedef unsigned long long uint64_t;
+    typedef uint32_t uintn_t;
+    typedef uint32_t reg_t;
+    typedef signed char int8_t;
+    typedef signed short int16_t;
+    typedef signed int int32_t;
+    typedef signed long long int64_t; 
+    typedef reg_t size_t;
 
-  typedef uint32_t uptr_t;
-  #define assert(exp) ((void)0)
-  #define tlsf_assert assert
-  typedef unsigned long long uintmax_t;   
-  typedef unsigned int uintptr_t;
-  typedef unsigned char bool;
-  typedef int ptrdiff_t;
-  #define CHAR_BIT 4
-  #define B_BIT ((1ULL<<31))
-  #define INTERRUPT_BIT ((1ULL << 31))
-  #define BIT_LEN 32
-  #define PRIOR_BIT_LEN 31
+    typedef uint32_t uptr_t;
+    #define assert(exp) ((void)0)
+    #define tlsf_assert assert
+    typedef unsigned long long uintmax_t;   
+    typedef unsigned int uintptr_t;
+    typedef unsigned char bool;
+    typedef int ptrdiff_t;
+    #define CHAR_BIT 4
+    #define B_BIT ((1ULL<<31))
+    #define INTERRUPT_BIT ((1ULL << 31))
+    #define BIT_LEN 32
+    #define PRIOR_BIT_LEN 31
 
 
-  #define NULL ((void*)0)
-  #define true ((bool)1)
-  #define false ((bool)0)
+    #define NULL ((void*)0)
+    #define true ((bool)1)
+    #define false ((bool)0)
 
-  #define ANSI
-
-#endif
+    #define ANSI
+  #endif
+#endif 
 
 #if defined (ANSI)
   #define BLACK "\x1b[90m"
@@ -81,7 +84,6 @@ typedef void (*void_func_ptr)(void);
   #define MAGENTA "\x1b[95m"
   #define CYAN "\x1b[96m"
   #define WHITE "\x1b[97m"
-
 
   #define RESET "\x1b[0m"
 

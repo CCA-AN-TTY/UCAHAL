@@ -87,10 +87,11 @@ void console_isr(){
       text_buff[t]=' ';
       t+=1;
       text_buff[t]='\b';
-      command_buff[c]='\0';
       if(c>0){
-        c-=1&c;
+        c-=1;
       }
+      command_buff[c]='\0';
+
       t+=1;
     }else if (console_buff[i%CONSOLE_BUFF_LEN] == '\n' || console_buff[i%CONSOLE_BUFF_LEN] == '\r') {
 
