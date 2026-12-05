@@ -33,9 +33,9 @@ ROADMAP:
   AArch64 (ARM64)
   LoongArch64
   AArch32 (ARM32)
-  PowerPC64 (big-endian)
+  PowerPC64 (Big-endian)
   MIPS64el
-  SPARC64 (big-endian)
+  SPARC64 (Big-endian)
 
 FUTURE:
   s390x
