@@ -4,8 +4,7 @@ Scope:
 The UCAHAL™ is a project whose main goal is to make a standard HAL for every architecture, 
 to make OS Development easier and beginner friendly. 
 This project is being licensed under MIT license.
-Currently UCAHAL™ supports RISC-V 64-bit architecture. And still in Work In Progress state.
-UCAHAL™'s goal is to make a universal HAL to be able to work with any type of the architecture. 
+UCAHAL™'s goal is to make a universal interface to enable kernel portability across different architectures.
 No matter if it's RV-64 or x86_32 or other architecture.
 
 
@@ -15,22 +14,22 @@ Architectural abstraction layer: Handles architecture-specific registers and ins
 Plug-and-play Design: Easy build and integration (Link .a file of HAL with the .a file of your kernel)
 
 UCAHAL™ includes:
-System topology: Unified structures. Such as memory_map, boot_info and etc.
+System topology: Standartized access to architecture-specific structures, such as memory_map, boot_info and etc.
 Core control: Basic CPU management including core initialization, core ID retrieval, and IPI (WIP)
 Early Console: A standartized text output, various data formats
 Block I/O: Generic disk interface based on block reading/writing (WIP)
-Support of different BSP (for RV64 right now, WIP too)
+Support of different BSP (WIP)
 
 SUPPORTED:
-  RISC-V 64-bit (rv64gc)
-  RISC-V 32-bit (rv32gc)
+  RISC-V 64-bit (rv64gc) (Little endian)
+  RISC-V 32-bit (rv32gc) (Little endian)
 
 
 IN PROGRESS:
-  x86-32
+  x86_32
 
 ROADMAP:
-  x86-64
+  x86_64
   AArch64 (ARM64)
   LoongArch64
   AArch32 (ARM32)
