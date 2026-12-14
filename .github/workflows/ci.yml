@@ -1,0 +1,24 @@
+name: UCAHAL_CI_TEST
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [rv64, rv32]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            clang \
+            lld \
+            llvm
+
+      - name: Build HAL
+        run: make all ARCH=${{ matrix.arch }}

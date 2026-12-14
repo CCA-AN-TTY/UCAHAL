@@ -1,0 +1,12 @@
+bin/
+*.o
+*.a
+*.elf
+*.dts
+*.dtb
+*.bin
+
+
+boot/uefi
+
+

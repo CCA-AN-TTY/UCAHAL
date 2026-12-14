@@ -1,0 +1,32 @@
+FOR C
+
+WIP:
+/*
+*
+* THIS FILE CURRENTLY UNDER WIP STATE
+* DEVELOPERS WORKING ON THIS FILE:
+* <Developer 1 name>, <Developer 2 name> , ...
+*
+*/
+
+RELEASE STATE:
+/*
+*
+* THIS FILE IS ON RELEASE STATE. CHANGES OCCURS RARELY.
+* CONTRIBUTORS:
+* <Contributor 1 name> , <Contributor 2 name> , ...
+*
+*/
+
+EMERGENCY BUG/ERROR FIX:
+/*
+*
+* THIS FILE IS CURRENTLY UNDER BUG/ERROR FIX MAINTENANCE. THE BEHAVIOR MIGHT BE UNSTABLE.
+* DEVELOPERS FIXING BUG/ERROR IN THIS FILE:
+* <Developer 1 name>, <Developer 2 name> , ...
+*
+*/
+
+
+
+

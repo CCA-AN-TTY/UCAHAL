@@ -1,0 +1,59 @@
+UCAHAL™ - CONTRIBUTING GUIDE
+===========================
+
+This guide defines the coding standards for UCAHAL™.
+We are glad that you want to contribute. Please follow this guide.
+
+CODING STYLE
+------------
+
+Naming:
+  - All variables, functions, and files: snake_case
+  - Macros: UPPER_SNAKE_CASE
+
+Block Structures:
+  - Always use curly braces {} for if / while / for,
+    even for single-line bodies.
+
+  Correct:
+      if (cond) {
+          do_something();
+      }
+
+  Incorrect:
+      if (cond) do_something();
+
+Indentation:
+  - 2 spaces per level.
+  - Tabs are NOT allowed. Configure your editor to
+    replace tabs with spaces.
+
+Language Standard:
+  - C99.
+  - Use __attribute__((always_inline)) for
+    performance-critical HAL functions.
+
+FILE STATUS HEADERS
+-------------------
+
+Every source file must begin with one of the markers, that are located in file_markers.txt
+
+BUILD
+-----
+
+  Interactive (with fzf):
+  make arch
+
+CI
+--
+
+  CI runs on every push and PR.
+  It builds rv64 and rv32. Must be green before merge.
+
+  Local pre-push check:
+  .git/hooks/pre-push (see hooks/ in repo root)
+
+LICENSE
+-------
+
+  MIT. See LICENSE file.   
