@@ -3,9 +3,9 @@ UCAHAL™ (Universal Cross-Arch Hardware Abstraction Layer)
 UCAHAL™ - One kernel. Any architecture
 
 Scope:
-UCAHAL™ defines a universal stardard for hardware abstraction layer, decoupling the kernel from the underlying CPU architecture.
+UCAHAL™ defines a universal standard for hardware abstraction layer, decoupling the kernel from the underlying CPU architecture.
 It eliminates the boilerplate of an OSDev, making OS developer's life easier and less painful.
-This project is being licensed under MIT license.
+This project is being licensed under Apache 2.0 license.
 UCAHAL™'s goal is to make a universal interface to enable kernel portability across different architectures.
 No matter if it's RV-64 or x86_32 or other architecture.
 
@@ -16,7 +16,7 @@ Architectural abstraction layer: Handles architecture-specific registers and ins
 Plug-and-play Design: Easy build and integration (Link .a file of HAL with the .a file of your kernel)
 
 UCAHAL™ includes:
-System topology: Standartized access to architecture-specific structures, such as memory_map, boot_info and etc.
+System topology: Standardized access to architecture-specific structures, such as memory_map, boot_info and etc.
 Core control: Basic CPU management including core initialization, core ID retrieval, and IPI (WIP)
 Early Console: A standardized text output, various data formats
 Block I/O: Generic disk interface based on block reading/writing (WIP)
@@ -53,4 +53,4 @@ SUPPORTED BSP:
 
 THIS PROJECT IS IN WORK IN PROGRESS (W.I.P.) STATE!
 
-copyright (c) 2026 Main Developer of an UCAHAL
+copyright (c) 2026 Main Developer of an UCAHAL (CCA-AN-TTY)
