@@ -35,6 +35,8 @@ extern __attribute__((always_inline)) inline void reg_snapshot();
 extern __attribute__((always_inline)) inline void reg_abi_snapshot(abi_arg_t* abi_arg);
 extern __attribute__((always_inline)) inline uintn_t hal_get_core_id();
 extern __attribute__((always_inline)) inline core_info_t* get_core_info_ptr();
+extern __attribute__ ((always_inline, noreturn)) void set_stack_top(reg_t _stack_top);
+
 extern void init_spec();
 
 #endif  // SPEC_H

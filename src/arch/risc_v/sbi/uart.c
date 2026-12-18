@@ -6,8 +6,6 @@
 *
 */
 #include "sbi/uart.h"
-#include "../cmd.h"
-#include "../kmain.h"
 #include "c_drivers/ns15660a.h"
 #include "sbi/sbi.h"
 #include "uart_spec.h"
@@ -16,6 +14,8 @@
 char console_buff[CONSOLE_BUFF_LEN << 1];
 char text_buff[CONSOLE_BUFF_LEN << 1];
 char command_buff[CONSOLE_BUFF_LEN << 1];
+
+extern __attribute__((always_inline)) int command(char* str, unsigned short curr_char);
 
 int (*processing_func)(char* buff, uint16_t curr_pos);
 int (*past_processing_func)(char* buff, uint16_t curr_pos);

@@ -20,7 +20,7 @@ typedef struct __attribute__((aligned(BIT_LEN >> 2))) {
   memory_info_t** memory_map;
   uintn_t core_amounts;
   uintn_t main_core;
-  uint8_t aboot_info[sizeof(uintn_t)];
+  reg_t main_core_paging_register_value;
 } boot_info_t;
 
 #include "hal_spec.h"

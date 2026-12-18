@@ -30,5 +30,6 @@ typedef union{
   }page_struct;
 }sv_page_t;
 
-extern int init_mapping(boot_info_t* boot_info);
+extern int init_mapping(uint8_t multi_mapping_enabled,reg_t opaque,boot_info_t* boot_info);
+
 #endif //MAPPING_H

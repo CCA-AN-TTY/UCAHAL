@@ -8,12 +8,12 @@
 
 #include "c_drivers/sdhci.h"
 #include "aag_drivers/pcie/pcie.h"
+#include "aag_drivers/nvme/nvme.h"
 #include "hal_api.h"
 #include "memory/mem.h"
 
 
-
-reg_t ecam;
+uintn_t ecam;
 
 #define PCI_VENDOR_ID_OFF 0
 #define PCI_DEVICE_ID_OFF 0x2
@@ -23,6 +23,7 @@ reg_t ecam;
 #define PCI_CLASS_CODE_OFF 0x9
 #define PCI_SUB_CLASS_CODE_OFF 0x0a
 #define PCI_BASE_CLASS_CODE_OFF 0x0b
+#define PCI_PROGRAMMING_INTERFACE_OFF 0x0c
 #define PCI_HEADER_TYPE_OFF 0xe
 #define PCI_BIST_OFF 0x0f
 #define PCI_FIRST_BAR_OFF 0x10
@@ -66,11 +67,40 @@ uint16_t max_depth = 0;
 #define PCI_MEMORY_BASE_OFF 0x20
 #define PCI_MEMORY_LIMIT_OFF 0x22
 
+typedef enum __attribute__ ((packed)){
+  mass_storage  = 1,
+  network  = 2,
+  display  = 3,
+  multimedia_device = 4,
+  memory  = 5,
+  bridge_device = 6,
+  simple_communications  = 7,
+  base_system_peryphyral = 8,
+  input_device = 9,
+  docking_station = 10,
+  processor = 11,
+  serial_bus  = 12,
+  wireless  = 13,
+  inteligent_io  = 14,
+  satelite_communication  = 15,
+  encryption_and_decryption = 16
+}pci_base_class_code;
+
+
+
+static void pcie_mass_memory_class_processing(reg_t addr){
+  uint8_t sub_class_code = REG_ACC_8(addr,PCI_SUB_CLASS_CODE_OFF);
+  uint8_t programming_interface = REG_ACC_8(addr,PCI_PROGRAMMING_INTERFACE_OFF);
+  if (sub_class_code == 8){
+    
+  }
+}
+
 
 static inline int pcie_process_bus(reg_t addr,uint8_t multi_function){
 
   REG_ACC_8(addr,PCI_PRIMARY_BUS_OFF) = current_bus_id;
-  REG_ACC_8(addr,PCI_SECONDARY_BUS_OFF) = current_bus_id+1;
+  REG_ACC_8(addr,PCI_SECONDARY_BUS_OFF) = (max_depth+1);
   
   console_putln("MMIO BASE");
   console_puthex(REG_ACC_16(addr,PCI_MEMORY_BASE_OFF));
@@ -78,11 +108,31 @@ static inline int pcie_process_bus(reg_t addr,uint8_t multi_function){
   console_puthex(REG_ACC_16(addr,PCI_MEMORY_LIMIT_OFF));
 
 
+
   return 0;
 }
+
+
+
 static int pcie_process_device(reg_t addr,uint8_t multi_function){
 
+  uint16_t vendor_id = REG_ACC_16(addr,PCI_VENDOR_ID_OFF);
+  uint16_t device_id = REG_ACC_16(addr,PCI_DEVICE_ID_OFF);
+  uint16_t status = REG_ACC_16(addr,PCI_STATUS_OFF);
+  uint8_t base_class_code = REG_ACC_8(addr,PCI_BASE_CLASS_CODE_OFF);
+  uint8_t bist = REG_ACC_8(addr,PCI_BIST_OFF);
+
+
+  uint8_t offset = REG_ACC_8(addr,PCI_CAPABILITIES_POINTER_OFF);
+  uint16_t ability = REG_ACC_16(addr,offset);
+  uint8_t capability_id = ability&0xff;
+  uint8_t offset_for_next = (ability>>8)&0xff;
+
+
+
   
+  
+
   //after bar initialization, if those are not initialized
   uintn_t bus_addr = ecam+(((current_bus_id-1)<<20)|(last_device_iteration[current_bus_id-1]<<15));
 

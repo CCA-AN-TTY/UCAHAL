@@ -6,12 +6,18 @@
 *
 */
 #include "hal_api.h"
-#include "../boot.h"
-#include "../kmain.h"
 #include "hart.h"
 #include "memory/mem.h"
 #include "ui/ui.h"
+//#include "mapping/mapping.h"
+
+#define STACK_SIZE 0x2000
+
 extern char _end[];
+extern char _stack_top[];
+
+extern void kmain(reg_t core_id, boot_info_t* boot_info);
+extern void _start(uintn_t core_id, tsmp_t* tsmp);
 
 // got from wikepedia, source: https://en.wikipedia.org/wiki/De_Bruijn_sequence
 // under CC-BY-SA 4.0 START LINE
@@ -64,32 +70,55 @@ inline uint8_t branchless_equal_64(uint64_t num1, uint64_t num2) {
 }
 
 
+__attribute__ ((noinline)) static void hal_second_core_init(reg_t core_id,reg_t opaque){
+  console_putln("SECOND INIT");
 
-void hal_init(reg_t core_id, tsmp_t TSMP) {
+  while(1){
+    asm volatile("wfi");
+  }
+}
+
+void hal_init(reg_t core_id, tsmp_t tsmp) {
+  console_puthex(core_id);
+  console_putln("CORE ID:");
+  if (!tsmp){
+    hal_second_core_init(core_id,(uintn_t)tsmp);
+  }
+
+  console_putln("INIT");
   binit((uintn_t)_end);
+  uintn_t new_stack_pointer = (uintn_t)balloc(STACK_SIZE) + STACK_SIZE;
+  memcpy((void*)(new_stack_pointer-STACK_SIZE),(const void*)((uintn_t)_stack_top-STACK_SIZE),STACK_SIZE);
+  console_putln("NEW_STACK POINTER");
+  console_puthex(new_stack_pointer);
+  console_putln("OLD STACK POINTER");
+  console_puthex((uintn_t)_stack_top);
+
+  //set_stack_top(new_stack_pointer);
+  asm volatile ("mv sp, %0" :: "r"(new_stack_pointer) : "memory");
+  memset((void*)((uintn_t)_stack_top-STACK_SIZE),0,STACK_SIZE);
+
   core_info_t* core_info = balloc(sizeof(core_info_t));
   boot_info_t* boot_info = balloc(sizeof(boot_info_t));
   core_info->core_id = core_id;
   core_info->dcache_block_size = 64;
   asm volatile("mv tp,%0" ::"r"(core_info) : "tp", "memory");
-  init_parse(TSMP);
-  console_puthex(core_id);
-  console_putln("CORE ID:");
+  init_parse(tsmp);
+
   hal_trap_init(core_id, 0);
   console_putln("BALLOC");
   console_putln("INIT SPEC");
 
   init_spec();
 
+  //init_mapping(1,(reg_t)tsmp,boot_info);
+
   console_putln("SET MEMORY");
 
-  set_display_mode(UI_TEXT);
-  init_ui(BG_BLUE,WHITE);
 
 
   set_memory(boot_info);
 
-  //init_mapping(boot_info);
 
 
   console_putln("KMAIN");

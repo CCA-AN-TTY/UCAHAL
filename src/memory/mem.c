@@ -32,3 +32,11 @@ inline void memset(void* from, unsigned char val, uintn_t len) {
     ((unsigned char*)from)[i] = val;
   }
 }
+inline void* memcpy(void* dest, const void* src, uintn_t n) {
+  unsigned char *d = dest;
+  const unsigned char *s = src;
+  while (n--){
+    *d++ = *s++;
+  }
+  return dest;
+}

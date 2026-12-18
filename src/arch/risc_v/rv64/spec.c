@@ -101,3 +101,7 @@ void init_spec() {
   console_putln("MAIN REGISTERS REGISTER");
   core_info->main_registers = main_registers;
 }
+
+__attribute__((always_inline)) inline void set_stack_top(reg_t stack_top) {
+  asm volatile ("mv sp, a0" ::: "memory");
+}   

@@ -96,3 +96,6 @@ void init_spec() {
   core_info_t* core_info = get_core_info_ptr();
   core_info->main_registers = main_registers;
 }
+__attribute__((always_inline)) inline void set_stack_top(reg_t stack_top) {
+  asm volatile ("mv sp, %0" :: "r"(stack_top) : "memory");
+}   

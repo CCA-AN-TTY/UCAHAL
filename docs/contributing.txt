@@ -29,7 +29,7 @@ Indentation:
     replace tabs with spaces.
 
 Language Standard:
-  - C99.
+  - C99 + Clang extensions
   - Use __attribute__((always_inline)) for
     performance-critical HAL functions.
 

@@ -11,7 +11,7 @@ qemu-system-riscv64 \
   -kernel ./bin/OS.elf \
   -nographic \
   -machine virt\
-  -smp 2 
+  -smp 4
 elif  [ "$choice" == "rv32" ]; then \
 qemu-system-riscv32 \
   -bios ./bios/rv32/opensbi-riscv32-generic-fw_dynamic.bin \
@@ -19,7 +19,7 @@ qemu-system-riscv32 \
   -kernel ./bin/OS.elf \
   -nographic \
   -machine virt \
-  -smp 2 
+  -smp 4
 else 
 echo "ERROR. ARCH IS NOT SUPPORTED"
 fi

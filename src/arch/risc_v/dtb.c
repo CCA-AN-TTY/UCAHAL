@@ -27,6 +27,9 @@ static void* copy_get_dtb(uint32_t* dtb) {
   return (void*)dt;
 }
 
+
+
+
 void init_parse(tsmp_t dtb) {
   void* copy_dtb = copy_get_dtb((uint32_t*)dtb);
 
