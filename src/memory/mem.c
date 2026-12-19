@@ -6,7 +6,6 @@
 *
 */
 #include "memory/mem.h"
-
 #include "hal_api.h"
 
 uintn_t bptr;

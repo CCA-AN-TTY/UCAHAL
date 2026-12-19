@@ -7,12 +7,13 @@ CTAR := $(patsubst %.c, bin/%.o, $(notdir $(CSRC_C))) \
 
 CFLG := -nostdinc -nostdlib -Winline -fPIC \
         -fdebug-prefix-map=$(CURDIR)=. -ffile-prefix-map=$(CURDIR)=. \
-        -mno-relax  -O3
+        -mno-relax  -O3 
+
 
 ARCH :=	rv64
 ARCH_TREE := risc_v
 CC := clang
-INCDIRS := -I$(CURDIR) -I$(CURDIR)/hal -I$(CURDIR)/hal/$(ARCH) 
+INCDIRS := -I$(CURDIR)
 AR := llvm-ar
 
 
@@ -21,19 +22,20 @@ AR_BIN := rv64_kernel.a
 
 
 ifeq ($(ARCH),rv32)
-  CFLG += -march=rv32gc -mabi=ilp32d -mcmodel=medany 
+  CFLG += -march=rv32gc -mabi=ilp32d -mcmodel=medany -D DTB 
 	TAR := --target=riscv32-unknown-elf
 	AR_BIN := rv32_kernel.a
 	ARCH_TREE := risc_v
+#-D DTB IS CURRENTLY THE ONLY WAY TO USE IT OUT THERE
 else ifeq ($(ARCH),rv64)
-  CFLG += -march=rv64gc -mabi=lp64 -mcmodel=medany 
+  CFLG += -march=rv64gc -mabi=lp64 -mcmodel=medany -D DTB 
 	ARCH_TREE := risc_v
+#-D DTB IS CURRENTLY THE ONLY WAY TO USE IT OUT THERE
 else ifeq ($(ARCH),x86_32)
   CFLG += -march=native
 	TAR := --target=i686-unknown-none-elf
 	AR_BIN := x86_32_kernel.a
   ARCH_TREE := x86
-
 endif
 
 CHOICES := rv64 rv32 x86_32

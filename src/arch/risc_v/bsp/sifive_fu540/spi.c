@@ -6,6 +6,7 @@
 *
 */
 #include "spi.h"
+#include "hal_api.h"
 
 #define QSPI2_BASE_ADDR 0x10050000
 #define QSPI_REG(addr, x) (*((volatile unsigned int*)((addr) + (x))))

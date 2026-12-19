@@ -1,7 +1,7 @@
 #ifndef PLIC_H
 #define PLIC_H
 
-#include "hal_types.h"
+#include "hal_api.h"
 #define PLIC_ADDR 0xc000000UL
 #define PLIC_PRIORITY PLIC_ADDR
 #define PLIC_PENDING (PLIC_ADDR + 0x1000UL)

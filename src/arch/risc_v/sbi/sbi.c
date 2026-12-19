@@ -6,7 +6,7 @@
 *
 */
 #include "sbi/sbi.h"
-#include "hal_types.h"
+#include "hal_api.h"
 
 inline long return_val(sbi_ret_t sbi_ret_t) { return sbi_ret_t.value; }
 inline long return_error(sbi_ret_t sbi_ret_t) { return sbi_ret_t.error; }

@@ -8,7 +8,7 @@
 
 #include "int/plic.h"
 
-#include "hal_types.h"
+#include "hal_api.h"
 #include "sbi/uart.h"
 
 __attribute__((always_inline)) inline static void set_priority(unsigned int irq, unsigned char priority) { *(volatile unsigned int*)(PLIC_PRIORITY + (irq << 2)) = priority; }

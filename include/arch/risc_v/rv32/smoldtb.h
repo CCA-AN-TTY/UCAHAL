@@ -1,6 +1,6 @@
 #pragma once
 
-#include "hal_types.h"
+#include "hal_api.h"
 
 #define MAGIC 0xd00dfeed
 

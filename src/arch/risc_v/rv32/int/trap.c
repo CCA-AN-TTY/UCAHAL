@@ -1,5 +1,11 @@
+/*
+*
+* THIS FILE IS ON RELEASE STATE. CHANGES OCCUR RARELY.
+* CONTRIBUTORS:
+* <UCAHAL's main developer>
+*
+*/
 #include "int/trap.h"
-
 #include "control/power.h"
 #include "hal_api.h"
 #include "int/plic.h"

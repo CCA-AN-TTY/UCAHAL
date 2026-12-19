@@ -2,7 +2,7 @@
 #define PCIE_H
 
 
-#include "hal_types.h"
+#include "hal_api.h"
 #define REG_ACC_8(addr, off)  (*(volatile uint8_t*)((addr) + (off)))
 #define REG_ACC_16(addr, off) (*(volatile uint16_t*)((addr) + (off)))
 #define REG_ACC_32(addr, off) (*(volatile uint32_t*)((addr) + (off)))

@@ -8,7 +8,7 @@
 */
 #include "spec.h"
 
-#include "hal_types.h"
+#include "hal_api.h"
 #include "memory/mem.h"
 
 __attribute__((always_inline)) inline uintn_t hal_get_core_id() {
@@ -102,6 +102,12 @@ void init_spec() {
   core_info->main_registers = main_registers;
 }
 
-__attribute__((always_inline)) inline void set_stack_top(reg_t stack_top) {
-  asm volatile ("mv sp, a0" ::: "memory");
-}   
+
+
+
+__attribute__((always_inline)) inline void set_stack_top(reg_t new_stack_top,reg_t old_stack_top) {
+  reg_t stack_offset;
+  asm volatile ("mv %0,sp" : "=r" (stack_offset) :: "memory");
+  stack_offset -= old_stack_top;
+  asm volatile ("mv sp, %0" :: "r"(new_stack_top+stack_offset) : "memory");
+} 

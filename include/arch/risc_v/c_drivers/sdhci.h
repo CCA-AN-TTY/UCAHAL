@@ -1,7 +1,7 @@
 #ifndef SDHCI_H
 #define SDHCI_H
 
-#include "hal_types.h"
+#include "hal_api.h"
 extern int init_sdhci(reg_t addr);
 
 #define REG_SD_COMMAND_GENGERATION_OFF 0

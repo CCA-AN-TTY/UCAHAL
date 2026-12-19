@@ -6,5 +6,5 @@
 *
 */
 
-#include "hal_types.h"
+#include "hal_api.h"
 

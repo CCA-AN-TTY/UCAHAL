@@ -1,6 +1,6 @@
 #include "spec.h"
 
-#include "hal_types.h"
+#include "hal_api.h"
 #include "memory/mem.h"
 
 __attribute__((always_inline)) inline void reg_snapshot() {

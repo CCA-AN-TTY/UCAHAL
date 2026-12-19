@@ -7,7 +7,7 @@
 */
 
 #include "aag_drivers/pcie/pcie_spec_funcs.h"
-#include "hal_types.h"
+#include "hal_api.h"
 
 int pci_msi_cap_spec_func(reg_t addr){
   
