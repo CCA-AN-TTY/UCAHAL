@@ -1,11 +1,11 @@
-ARCH ?= rv64
-ARCH_TREE ?= risc_v
-BSP ?= virt
-ADDONS ?= sbi
-PARSER ?= dtb
+ARCH := rv64
+ARCH_TREE := risc_v
+BSP := virt
+ADDONS := sbi
+PARSER := dtb
 
 
-CSRC_C := $(shell find ./src/arch/$(ARCH_TREE)/$(ARCH) -name "*.c") \
+CSRC_C = $(shell find ./src/arch/$(ARCH_TREE)/$(ARCH) -name "*.c") \
  $(shell find ./src/arch/$(ARCH_TREE)/c_drivers -name "*.c")\
  hal_api.c  $(shell find ./src/arch/$(ARCH_TREE)/bsp/$(BSP) -name "*.c")\
  $(shell find ./src/memory -name "*.c")\
@@ -29,17 +29,18 @@ CSRC_S := $(shell find ./boot/$(ARCH_TREE)/$(ARCH) -name "*.s") \
 $(shell find ./src/arch/$(ARCH_TREE)/$(ARCH) -name "*.s") \
 $(shell find ./src/arch/$(ARCH_TREE)/bsp/$(BSP) -name "*.s")
 
-CSRC   := $(CSRC_C) $(CSRC_S)
+CSRC := $(CSRC_C) $(CSRC_S)
 
 CTAR := $(patsubst %.c, bin/%.o, $(notdir $(CSRC_C))) \
         $(patsubst %.s, bin/%.o, $(notdir $(CSRC_S)))
 
-CFLG := -nostdinc -nostdlib -Winline -fPIC \
+CFLG = -nostdinc -nostdlib -Winline -fPIC \
         -fdebug-prefix-map=$(CURDIR)=. -ffile-prefix-map=$(CURDIR)=. \
         -mno-relax -O3 
 
-TAR := --target=riscv64-unknown-elf
-AR_BIN := rv64_hal.a
+TAR = --target=riscv64-unknown-elf
+AR_BIN = rv64_hal.a
+
 
 ifeq ($(ARCH),rv32)
   CFLG += -march=rv32gc -mabi=ilp32d -mcmodel=medany 
@@ -55,7 +56,11 @@ else ifeq ($(ARCH),x86_32)
 	TAR := --target=i686-unknown-none-elf
 	ARCH_TREE := x86
 	AR_BIN := x86_32_hal.a
+endif
 
+
+ifeq ($(PARSER),dtb)
+  CFLG += -D DTB
 endif
 
 CHOICES := rv64 rv32 
@@ -88,10 +93,10 @@ ecomp:
 VPATH := $(sort $(dir $(CSRC)))
 
 bin/%.o: %.c
-	$(CC) $(TAR) $(CFLG) -D DTB $(INCDIRS) -c $< -o $@
+	$(CC) $(TAR) $(CFLG) $(INCDIRS) -c $< -o $@
 
 bin/%.o: %.s
-	$(CC) $(TAR) $(CFLG) -D DTB $(INCDIRS) -c $< -o $@
+	$(CC) $(TAR) $(CFLG) $(INCDIRS) -c $< -o $@
 
 
 comp: $(CTAR)

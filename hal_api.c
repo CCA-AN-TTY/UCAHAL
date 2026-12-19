@@ -93,9 +93,10 @@ void hal_init(reg_t core_id, tsmp_t tsmp) {
   console_puthex(new_stack_pointer);
   console_putln("OLD STACK POINTER");
   console_puthex((uintn_t)_stack_top);
+  
 
-  //set_stack_top(new_stack_pointer);
-  asm volatile ("mv sp, %0" :: "r"(new_stack_pointer) : "memory");
+  set_stack_top(new_stack_pointer,(reg_t)_stack_top);
+
   memset((void*)((uintn_t)_stack_top-STACK_SIZE),0,STACK_SIZE);
 
   core_info_t* core_info = balloc(sizeof(core_info_t));
