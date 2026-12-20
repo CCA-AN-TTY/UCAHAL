@@ -23,7 +23,7 @@
 #define QSPI_FMT_PROTO_DUAL 0x01
 #define QSPI_FMT_PROTO_QUAD 0x02
 
-extern void  init_spi(void);
+extern reg_t init_spi(void);
 extern reg_t write_spi_block(reg_t block_id, void *buffer, reg_t amount_blocks);
 extern reg_t read_spi_block(reg_t block_id, void *buffer, reg_t amount_blocks);
 
