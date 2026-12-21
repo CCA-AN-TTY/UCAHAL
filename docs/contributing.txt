@@ -32,6 +32,7 @@ Language Standard:
   - C99 + Clang extensions
   - Use __attribute__((always_inline)) for
     performance-critical HAL functions.
+  - Do NOT use recursive functions!
 
 FILE STATUS HEADERS
 -------------------
