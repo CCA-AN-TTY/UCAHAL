@@ -56,5 +56,8 @@ CI
 
 LICENSE
 -------
+  Primary license:
+  Apache License Version 2.0.
+  See LICENSE file.   
 
-  MIT. See LICENSE file.   
+  By contributing you agree to contribute code under the primary license of the UCAHAL™
