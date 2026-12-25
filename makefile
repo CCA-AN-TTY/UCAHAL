@@ -63,6 +63,8 @@ ifeq ($(PARSER),dtb)
   CFLG += -D DTB
 endif
 
+CFLG += $(EXTRA_CFLAGS)
+
 CHOICES := rv64 rv32 
 PARSER_CHOICES := dtb none
 ADDONS_CHOICES := sbi none

@@ -12,6 +12,11 @@
 #include "memory/mem.h"
 #include "sbi/uart.h"
 #include "smoldtb.h"
+
+#if defined(DTB_CORE_LIST_TEST)
+extern void test_dtb_core_list(void);
+#endif
+
 static void* copy_get_dtb(uint32_t* dtb) {
   if (be32(dtb[0]) != MAGIC) {
     return NULL;
@@ -87,6 +92,10 @@ void init_parse(tsmp_t dtb) {
       asm volatile("wfi");
     }
   }
+
+#if defined(DTB_CORE_LIST_TEST)
+  test_dtb_core_list();
+#endif
 
   dtb_node* node = dtb_find("soc");
   dtb_node* serial = dtb_find_child(node, "serial");
