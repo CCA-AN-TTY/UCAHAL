@@ -21,4 +21,4 @@ jobs:
             llvm
 
       - name: Build HAL
-        run: make all ARCH=${{ matrix.arch }}
+        run: make all ARCH=${{ matrix.arch }} BSP=virt ADDONS=sbi PARSER=dtb 
