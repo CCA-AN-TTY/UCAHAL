@@ -56,6 +56,9 @@ SUPPORTED BSP:
 THIRD PARTY ACKNOWLEDGMENTS:
   See Third-Party-Notices.txt in docs/ folder
 
+How to clone it?:
+  run this command: git clone --recurse-submodules https://github.com/CCA-AN-TTY/UCAHAL
+
 
 
 THIS PROJECT IS IN WORK IN PROGRESS (W.I.P.) STATE!
