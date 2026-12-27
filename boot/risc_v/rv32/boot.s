@@ -19,8 +19,6 @@ _start:
   j hal_init
 
 
-
-
 .section .data
   is_main: .word 0x00
 

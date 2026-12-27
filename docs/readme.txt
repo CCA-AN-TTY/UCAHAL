@@ -25,6 +25,8 @@ Support of different BSP (WIP)
 SUPPORTED:
   RISC-V 64-bit (rv64gc) (Little endian)
   RISC-V 32-bit (rv32gc) (Little endian)
+  x86_32 (EARLY VERSION! WIP!)
+
 
 
 IN PROGRESS:
@@ -48,6 +50,11 @@ SUPPORTED BSP:
   sifive_fu540 (temporary frozen)
   milkv_duo (temporary frozen)
   virt 
+
+  BIOS (x86_32)
+
+THIRD PARTY ACKNOWLEDGMENTS:
+  See Third-Party-Notices.txt in docs/ folder
 
 
 

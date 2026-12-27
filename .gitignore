@@ -5,8 +5,9 @@ bin/
 *.dts
 *.dtb
 *.bin
-
+*.sys
+*.iso
 
 boot/uefi
-
-
+test/limine/
+docs/specs/

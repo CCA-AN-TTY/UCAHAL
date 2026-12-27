@@ -14,7 +14,7 @@ void (*init_display)(char* bg_color, char* color);
 
 
 void set_display_mode(ui_mode mode) {
-  if(mode = UI_TEXT){
+  if(mode == UI_TEXT){
     init_display = init_text_display;
   }else{
     console_putln("SORRY, OTHER UI MODE ARE UNAVALIABLE IN CURRENT MOMENT");

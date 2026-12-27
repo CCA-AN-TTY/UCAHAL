@@ -21,6 +21,9 @@ __attribute__((always_inline)) inline static void set_protocol_1_color() { conso
 
 __attribute__((always_inline)) inline static void set_protocol_2_color() { console_set_color(BG_YELLOW); }
 __attribute__((awlays_inline)) inline static void set_protocol_3_color() { console_set_color(BG_RED); }
+
+uint8_t hal_trap_type;
+
 void hal_trap_init(unsigned long core_id, uint8_t secondary_core) {
   volatile reg_t id = core_id;
   time_call(INTERVAL);
