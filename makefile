@@ -75,6 +75,10 @@ ifeq ($(PARSER),dtb)
 endif
 
 
+CFLG += $(EXTRA_CFLAGS)
+
+
+
 arch:
 	@bash -c 'source choices.sh; \
 	choice=$$(printf "%s\n" $$CHOICES | fzf); \

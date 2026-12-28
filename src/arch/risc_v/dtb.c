@@ -3,6 +3,7 @@
 * THIS FILE IS ON RELEASE STATE. CHANGES OCCUR RARELY.
 * CONTRIBUTORS:
 * <UCAHAL's main developer>
+* sphinx-no1
 *
 */
 #include "dtb.h"
@@ -11,6 +12,11 @@
 #include "memory/mem.h"
 #include "sbi/uart.h"
 #include "smoldtb.h"
+
+#if defined(DTB_CORE_LIST_TEST)
+extern void test_dtb_core_list(void);
+#endif
+
 static void* copy_get_dtb(uint32_t* dtb) {
   if (be32(dtb[0]) != MAGIC) {
     return NULL;
@@ -27,8 +33,53 @@ static void* copy_get_dtb(uint32_t* dtb) {
   return (void*)dt;
 }
 
+static int is_cpu_node(dtb_node* node) {
+  const char* name = node->name;
+  return name != NULL && name[0] == 'c' && name[1] == 'p' &&
+         name[2] == 'u' && name[3] == '@';
+}
 
+void* core_list_dtb(void) {
+  dtb_node* cpus = dtb_find("cpus");
+  if (cpus == NULL) {
+    console_putln("ERROR CPU NODE NOT FOUND");
+    return NULL;
+  }
 
+  size_t count = 0;
+  for (dtb_node* cpu = dtb_get_child(cpus); cpu != NULL; cpu = dtb_get_sibling(cpu)) {
+    if (is_cpu_node(cpu)) {
+      count++;
+    }
+  }
+
+  if (count > ((size_t)-1 - sizeof(struct core_list)) / sizeof(reg_t)) {
+    console_putln("ERROR CPU LIST SIZE OVERFLOW");
+    return NULL;
+  }
+
+  struct core_list* cores = balloc(sizeof(*cores) + count * sizeof(reg_t));
+  cores->count = (uintn_t)count;
+
+  size_t index = 0;
+  for (dtb_node* cpu = dtb_get_child(cpus); cpu != NULL; cpu = dtb_get_sibling(cpu)) {
+    if (!is_cpu_node(cpu)) {
+      continue;
+    }
+
+    dtb_prop* reg = dtb_find_prop(cpu, "reg");
+    size_t cell_count = dtb_get_addr_cells_for(cpu);
+    smoldtb_value hartid;
+    if (reg == NULL || cell_count == 0 || cell_count > 2 ||
+        dtb_read_prop_1(reg, cell_count, &hartid) != 1) {
+      console_putln("ERROR INVALID CPU REG PROPERTY");
+      return NULL;
+    }
+    cores->harts[index++] = (reg_t)hartid;
+  }
+
+  return cores;
+}
 
 void init_parse(tsmp_t dtb) {
   void* copy_dtb = copy_get_dtb((uint32_t*)dtb);
@@ -41,6 +92,10 @@ void init_parse(tsmp_t dtb) {
       asm volatile("wfi");
     }
   }
+
+#if defined(DTB_CORE_LIST_TEST)
+  test_dtb_core_list();
+#endif
 
   dtb_node* node = dtb_find("soc");
   dtb_node* serial = dtb_find_child(node, "serial");

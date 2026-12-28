@@ -15,7 +15,7 @@ CFLG := -nostdinc -nostdlib -Winline -fPIC \
 ARCH :=	rv64
 ARCH_TREE := risc_v
 CC := clang
-INCDIRS := -I$(CURDIR)
+INCDIRS := -I$(CURDIR) -I$(CURDIR)/../include
 AR := llvm-ar
 
 
