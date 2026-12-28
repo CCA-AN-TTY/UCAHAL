@@ -36,8 +36,6 @@ void init_gdt(){
   reg_gdtr();
   asm volatile ("lgdt (%0)" : : "r"(&gdtsr));
   asm volatile (
-    "ljmp $0x08, $flush_gdt \n"
-    "flush_gdt: \n"
     "  mov $0x10, %%ax \n"
     "  mov %%ax, %%ds \n"
     "  mov %%ax, %%es \n"
@@ -58,8 +56,7 @@ void init_spec() {
   core_info = (reg_t*)balloc(sizeof(reg_t));
   main_registers_t* main_registers = balloc(sizeof(main_registers_t));
   core_info->main_registers = main_registers;
-  //init_gdt();
-  //Currently leads to the error
+  init_gdt();
 }
 
 __attribute__((always_inline)) inline uintn_t hal_get_core_id() {
