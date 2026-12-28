@@ -96,9 +96,19 @@ void init_spec() {
   core_info_t* core_info = get_core_info_ptr();
   core_info->main_registers = main_registers;
 }
-__attribute__((always_inline)) inline void set_stack_top(reg_t new_stack_top,reg_t old_stack_top) {
+inline void set_stack_top(reg_t new_stack_top,reg_t old_stack_top) {
   reg_t stack_offset;
   asm volatile ("mv %0,sp" : "=r" (stack_offset) :: "memory");
   stack_offset -= old_stack_top;
   asm volatile ("mv sp, %0" :: "r"(new_stack_top+stack_offset) : "memory");
 }   
+
+inline void set_core_info_ptr(core_info_t* core_info){
+  asm volatile("mv tp,%0" ::"r"(core_info) : "tp", "memory");
+}
+
+inline void halt(){
+  while(1){
+    asm volatile("wfi");
+  }
+}

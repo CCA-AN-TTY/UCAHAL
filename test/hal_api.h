@@ -1,6 +1,9 @@
 #ifndef HAL_API_H
 #define HAL_API_H
 
+#define HAL_VERSION "0.0.1"
+#define HAL_CODENAME "WAITING INTER PROCESS"
+
 // HAL_TYPES SECTION START 
 
 typedef void (*void_func_ptr)(void);
@@ -70,6 +73,38 @@ typedef void (*void_func_ptr)(void);
     
     #define ANSI
   #endif
+#elif defined (__i386__)
+  #pragma message("I386 ON")
+  typedef unsigned char uint8_t;
+  typedef unsigned short uint16_t;
+  typedef unsigned int uint32_t;
+  typedef unsigned long long uint64_t;
+  typedef uint32_t uintn_t;
+  typedef uint32_t reg_t;
+  typedef unsigned int size_t;
+  typedef signed char int8_t;
+  typedef signed short int16_t;
+  typedef signed int int32_t;
+  typedef signed long long int64_t;
+  
+  typedef uint32_t uptr_t;
+  #define assert(exp) ((void)0)
+  #define tlsf_assert assert
+  typedef uint64_t uintmax_t;
+  typedef unsigned int uintptr_t;
+  typedef unsigned char bool;
+  typedef int ptrdiff_t;
+  #define CHAR_BIT 4
+  #define B_BIT ((1ULL << 31))
+  #define INTERRUPT_BIT ((1ULL << 31))
+  #define BIT_LEN 32
+  #define PRIOR_BIT_LEN 31
+  
+  #define NULL ((void*)0)
+  #define true ((bool)1)
+  #define false ((bool)0)
+#else
+  #error "NOT SUPPORTED ARCH / NO ARCH"
 #endif
 
 extern __attribute__((always_inline)) inline reg_t mem_acc(reg_t addr);
@@ -104,6 +139,8 @@ extern __attribute__((always_inline)) inline reg_t mem_acc(reg_t addr);
   #define MOVE_CURSOR_POS(x,y) ("\x1b[" #x ";" #y "H")
   
   #define CLEAR_SCREEN "\x1b[2J\x1b[H"
+#elif defined(VGA)
+  //WIP
 #endif
 
 
@@ -158,8 +195,33 @@ typedef struct __attribute__((aligned(BIT_LEN >> 2))) {
     reg_t a6;
     reg_t a7;
   } abi_arg_t;
-
+#elif defined(__i386__)
+  typedef struct __attribute__ ((aligned(64))) {
+    reg_t rax;
+    reg_t rbx;
+    reg_t rcx;
+    reg_t rdx;
+    reg_t eflags;
+    reg_t cr0;
+    reg_t cr2;
+    reg_t cr3;
+    reg_t cr4;
+    reg_t cr8;
+    reg_t rsp;
+    reg_t rbp;
+    reg_t rip;
+  } main_registers_t;
   
+  typedef struct __attribute__((aligned(64))) {
+    reg_t arg0;
+    reg_t arg1;
+    reg_t arg2;
+    reg_t arg3;
+    reg_t arg4;
+    reg_t arg5;
+    reg_t arg6;
+    reg_t arg7;
+  } abi_arg_t;
 #endif
 
 
@@ -171,6 +233,10 @@ extern __attribute__((always_inline)) inline void reg_abi_snapshot(abi_arg_t* ab
 extern __attribute__((always_inline)) inline uintn_t hal_get_core_id();
 extern __attribute__((always_inline)) inline core_info_t* get_core_info_ptr();
 extern __attribute__((always_inline)) inline void set_stack_top(reg_t new_stack_top,reg_t old_stack_top);
+extern __attribute__((always_inline)) inline void set_core_info_ptr(core_info_t* core_info);
+
+extern __attribute__((always_inline)) inline void halt();
+
 
 extern void init_spec();
 
@@ -193,8 +259,7 @@ typedef struct __attribute__((aligned(64))) core_info_t {
 
 
 #if defined(UEFI)
-  typedef memory_info_t* tsmp_t;
-  #include "uefi_parse.h"  //for the future
+  typedef memory_info_t** tsmp_t;
 #else
   #if defined(__riscv) && (__riscv_xlen == 64)
     #if defined(DTB)
@@ -210,6 +275,14 @@ typedef struct __attribute__((aligned(64))) core_info_t {
     #else
       #pragma message("DTB RV32 OFF")
     #endif
+  #elif defined(__i386__)
+    typedef struct __attribute__ ((packed)){
+      uint64_t base_addr;
+      uint64_t length;
+      uint32_t type;
+    } memory_e820_type_t;
+
+    typedef memory_e820_type_t** tsmp_t;
   #endif
 #endif
 
@@ -223,15 +296,20 @@ extern void set_memory();
 
 extern uint8_t flags;
 
-#define CLZ_SUPPORT (1 << 0)
-#define ZBB_EXTENTION (1 << 1)
+#if defined (__i386__)
+  #define BIOS_BOOT (1<<0) //if 0, then UEFI boot
+  #define INTERNAL_FPU_SUPPORT (1<<1) // From i486, the internal fpu (x87) got supported
+  #define I_486 (1<<2)
+  #define I_586 (1<<3)
+  #define I_686 ((1<<2)|(1<<3))
+  #define CPU_FAMILY() (3+((flags&0b1100)>>2))
+#endif
 
 extern int hal_console_init(void);
 extern __attribute__((noinline)) void hal_trap_init(reg_t core_id, uint8_t secondary_core);
 
 
 // Topological-Semantic Mechanism Pointer (TSMP)
-
 
 extern void hal_init(reg_t core_id, tsmp_t TSMP);
 
@@ -243,6 +321,10 @@ extern uint8_t __attribute__((always_inline)) highest_bit_index_64(uint64_t x);
 extern uint8_t __attribute__((always_inline)) highest_bit_index_32(uint32_t v);
 // got from wikepedia, source: https://en.wikipedia.org/wiki/De_Bruijn_sequence
 // under CC-BY-SA 4.0 END LINE
+
+extern uint64_t be64(uint64_t input);
+extern uint32_t be32(uint32_t input);
+
 
 
 extern __attribute__((always_inline)) void console_putc(char c);
@@ -264,10 +346,10 @@ extern void hal_shutdown();
 // WIP
 extern int hal_disk_initialize();
 extern int hal_disk_status();
-extern int hal_disk_read(uint8_t* buffer, uintn_t sector_lba, uintn_t count);
-extern int hal_disk_write(const uint8_t* buffer, uintn_t sector_lba, uintn_t count);
+extern int hal_disk_read(uint8_t* buffer, uintn_t sector_id, uintn_t count);
+extern int hal_disk_write(const uint8_t* buffer, uintn_t sector_id, uintn_t count);
 // WIP
 
 extern inline void memset(void* from, unsigned char val, uintn_t len);
-
+extern inline void* memcpy(void* dest, const void* src, uintn_t n);
 #endif  // HAL_API_H

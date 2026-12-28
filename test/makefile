@@ -1,6 +1,8 @@
-CSRC_C := $(shell find ./ -name "*.c")
-CSRC_S := $(shell find ./ -name "*.s")
+CSRC_C := $(shell find ./kernel -name "*.c")
+CSRC_S := $(shell find ./kernel -name "*.s")
 CSRC   := $(CSRC_C) $(CSRC_S)
+
+FAMILY = i686 #for now
 
 CTAR := $(patsubst %.c, bin/%.o, $(notdir $(CSRC_C))) \
         $(patsubst %.s, bin/%.o, $(notdir $(CSRC_S)))
@@ -32,20 +34,23 @@ else ifeq ($(ARCH),rv64)
 	ARCH_TREE := risc_v
 #-D DTB IS CURRENTLY THE ONLY WAY TO USE IT OUT THERE
 else ifeq ($(ARCH),x86_32)
-  CFLG += -march=native
-	TAR := --target=i686-unknown-none-elf
+  CFLG += -march=$(FAMILY)
+	TAR := --target=i386-unknown-none-elf
 	AR_BIN := x86_32_kernel.a
   ARCH_TREE := x86
 endif
 
-CHOICES := rv64 rv32 x86_32
+CHOICES = rv64 rv32 x86_32
+FAMILY_x86_32 = i686
 arch:
 	@choice=$$(printf '%s\n' $(CHOICES) | fzf); \
+	[ "$$choice" = x86_32 ] && family=$$(printf "%s\n" $$FAMILY_x86_32 | fzf); 
 	if [ -n "$$choice" ]; then \
-		$(MAKE) clean all ARCH=$$choice; \
+		$(MAKE) clean all ARCH=$$choice FAMILY=$$family; \
 	else \
 		echo "Canceled"; \
 	fi
+
 
 .PHONY: all clean ecomp comp
 

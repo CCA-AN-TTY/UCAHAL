@@ -1,0 +1,13 @@
+CHOICES="rv64 rv32 x86_32"
+
+FAMILY_x86_32="i686"
+
+PARSER_CHOICES_rv64="dtb"
+PARSER_CHOICES_rv32="dtb"
+
+ADDONS_CHOICES_rv64="sbi"
+ADDONS_CHOICES_rv32="sbi"
+
+BSP_CHOICES_rv64="virt sifive_fu540"
+BSP_CHOICES_rv32="virt"   
+BSP_CHOICES_x86_32="bios"   

@@ -3,10 +3,12 @@ ENTRY(_start)
 
 SECTIONS
 {
-  . = 0x100000; 
+  . = 0x200000; 
   _start = . ;
 
+
   .text : {
+    *(.multiboot2*)
     *(.text*)
   }
 

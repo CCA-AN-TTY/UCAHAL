@@ -6,7 +6,6 @@
 *
 */
 #include "hal_api.h"
-#include "hart.h"
 #include "memory/mem.h"
 #include "ui/ui.h"
 //#include "mapping/mapping.h"
@@ -16,8 +15,11 @@
 extern char _end[];
 extern char _stack_top[];
 
+uintn_t flags = 0;
+
+
 extern void kmain(reg_t core_id, boot_info_t* boot_info);
-extern void _start(uintn_t core_id, tsmp_t* tsmp);
+
 
 // got from wikepedia, source: https://en.wikipedia.org/wiki/De_Bruijn_sequence
 // under CC-BY-SA 4.0 START LINE
@@ -57,9 +59,39 @@ uint8_t highest_bit_index_64(uint64_t x) {
   return clz64_table[(x * 0x03F79D71B4CB0A89ULL) >> 58];
 }
 
-uint8_t flags = 0;
 
-uint8_t (*highest_bit_index)(uintn_t);
+uint32_t be32(uint32_t input) {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+  return input;
+#else
+  uint32_t temp = 0;
+  temp |= (input & 0xFF) << 24;
+  temp |= (input & 0xFF00) << 8;
+  temp |= (input & 0xFF0000) >> 8;
+  temp |= (input & 0xFF000000) >> 24;
+  return temp;
+#endif
+}
+
+uint64_t be64(uint64_t input) {
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+  return input;
+#else
+  uint64_t temp = 0;
+  temp |= ((input >> 0) & 0xFF) << 56;
+  temp |= ((input >> 8) & 0xFF) << 48;
+  temp |= ((input >> 16) & 0xFF) << 40;
+  temp |= ((input >> 24) & 0xFF) << 32;
+  temp |= ((input >> 32) & 0xFF) << 24;
+  temp |= ((input >> 40) & 0xFF) << 16;
+  temp |= ((input >> 48) & 0xFF) << 8;
+  temp |= ((input >> 56) & 0xFF) << 0;
+  return temp;
+#endif
+}
+
+// be32/be64 from smoldtb.c (MIT). Notice in docs/ folder
+
 // TODO: in dtb.c in "check_compatibility" write a programm to find all
 // extentions avaliable in each core
 
@@ -73,12 +105,11 @@ inline uint8_t branchless_equal_64(uint64_t num1, uint64_t num2) {
 __attribute__ ((noinline)) static void hal_second_core_init(reg_t core_id,reg_t opaque){
   console_putln("SECOND INIT");
 
-  while(1){
-    asm volatile("wfi");
-  }
+  halt();
 }
 
 void hal_init(reg_t core_id, tsmp_t tsmp) {
+  
   console_puthex(core_id);
   console_putln("CORE ID:");
   if (!tsmp){
@@ -87,23 +118,23 @@ void hal_init(reg_t core_id, tsmp_t tsmp) {
 
   console_putln("INIT");
   binit((uintn_t)_end);
-  uintn_t new_stack_pointer = (uintn_t)balloc(STACK_SIZE) + STACK_SIZE;
-  memcpy((void*)(new_stack_pointer-STACK_SIZE),(const void*)((uintn_t)_stack_top-STACK_SIZE),STACK_SIZE);
-  console_putln("NEW_STACK POINTER");
-  console_puthex(new_stack_pointer);
-  console_putln("OLD STACK POINTER");
-  console_puthex((uintn_t)_stack_top);
-  
+  #if defined (__riscv)
+    uintn_t new_stack_pointer = (uintn_t)balloc(STACK_SIZE) + STACK_SIZE;
+    memcpy((void*)(new_stack_pointer-STACK_SIZE),(const void*)((uintn_t)_stack_top-STACK_SIZE),STACK_SIZE);
+    console_putln("NEW_STACK POINTER");
+    console_puthex(new_stack_pointer);
+    console_putln("OLD STACK POINTER");
+    console_puthex((uintn_t)_stack_top);
+    set_stack_top(new_stack_pointer,(reg_t)_stack_top);
+    memset((void*)((uintn_t)_stack_top-STACK_SIZE),0,STACK_SIZE);
+  #endif
 
-  set_stack_top(new_stack_pointer,(reg_t)_stack_top);
-
-  memset((void*)((uintn_t)_stack_top-STACK_SIZE),0,STACK_SIZE);
 
   core_info_t* core_info = balloc(sizeof(core_info_t));
   boot_info_t* boot_info = balloc(sizeof(boot_info_t));
   core_info->core_id = core_id;
   core_info->dcache_block_size = 64;
-  asm volatile("mv tp,%0" ::"r"(core_info) : "tp", "memory");
+  set_core_info_ptr(core_info);
   init_parse(tsmp);
 
   hal_trap_init(core_id, 0);
@@ -117,15 +148,13 @@ void hal_init(reg_t core_id, tsmp_t tsmp) {
   console_putln("SET MEMORY");
 
 
-
-  set_memory(boot_info);
-
+  #if defined (__riscv)
+    set_memory(boot_info); //currently unavaliable in x86_32
+  #endif
 
 
   console_putln("KMAIN");
   kmain(core_id, boot_info);
 
-  while (1) {
-    asm volatile("wfi");
-  }
+  halt();
 }

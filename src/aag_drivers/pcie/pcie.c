@@ -6,7 +6,6 @@
 *
 */
 
-#include "c_drivers/sdhci.h"
 #include "aag_drivers/pcie/pcie.h"
 #include "aag_drivers/nvme/nvme.h"
 #include "hal_api.h"
@@ -107,6 +106,7 @@ static inline int pcie_process_bus(reg_t addr,uint8_t multi_function){
   console_putln("MMIO LIMIT");
   console_puthex(REG_ACC_16(addr,PCI_MEMORY_LIMIT_OFF));
 
+  
 
 
   return 0;
@@ -129,8 +129,21 @@ static int pcie_process_device(reg_t addr,uint8_t multi_function){
   uint8_t offset_for_next = (ability>>8)&0xff;
 
 
+  uint32_t bar = REG_ACC_32(addr, PCI_FIRST_BAR_OFF);
+  uint16_t cmd = REG_ACC_16(addr, PCI_CMD_OFF);
 
+  REG_ACC_16(addr, PCI_CMD_OFF) = cmd & ~0x02;
+  REG_ACC_32(addr, PCI_FIRST_BAR_OFF) = 0xFFFFFFFF;
+
+  uint32_t mask = REG_ACC_32(addr, PCI_FIRST_BAR_OFF) & 0xFFFFFFF0;
   
+  uint32_t size = ~mask + 1;
+  uint32_t bar_addr = ecam+(256<<20);
+
+  REG_ACC_32(addr, PCI_FIRST_BAR_OFF) = bar_addr;
+  uint32_t rb = REG_ACC_32(addr, PCI_FIRST_BAR_OFF);
+  REG_ACC_16(addr, PCI_CMD_OFF) = cmd;
+
   
 
   //after bar initialization, if those are not initialized
@@ -310,7 +323,7 @@ void init_pcie(void) {
 
     console_putln("BAR CONFIGED");
 
-    init_sdhci(bar_addr);
+    
 
   }
 
