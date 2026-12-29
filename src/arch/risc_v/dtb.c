@@ -2,7 +2,7 @@
 *
 * THIS FILE IS ON RELEASE STATE. CHANGES OCCUR RARELY.
 * CONTRIBUTORS:
-* <UCAHAL's main developer>
+* UCAHAL's main developer
 * sphinx-no1
 *
 */
@@ -97,26 +97,31 @@ void init_parse(tsmp_t dtb) {
   test_dtb_core_list();
 #endif
 
+  void* test = core_list_dtb(); 
+  console_putln("test");
+  console_puthex((uintn_t)test);
+
   dtb_node* node = dtb_find("soc");
   dtb_node* serial = dtb_find_child(node, "serial");
   dtb_prop* serial_prop = dtb_find_prop(serial, "reg");
 
-  #if (__riscv_xlen == 64)
-    uart_base = be64(((uintn_t*)serial_prop->data)[0]);
-  #elif (__riscv_xlen == 32)
-    uart_base = be32(((uintn_t*)serial_prop->data)[0]);
-  #endif
+  uintn_t size = dtb_get_size_cells_for(serial);
+  console_putln("CELLS SIZE");
+  console_puthex(size);
+//size_t dtb_get_addr_cells_of(dtb_node* node);
+//size_t dtb_get_size_cells_of(dtb_node* node);
+//size_t dtb_get_addr_cells_for(dtb_node* node);
+//size_t dtb_get_size_cells_for(dtb_node* node);
+
+  uart_base = ((uint64_t)be32(((uint32_t*)serial_prop->data)[0]) << (32&(~(!(size%2))))) | be32(((uint32_t*)serial_prop->data)[(1&(size>>1))]);
   console_putln("UART BASE");
   console_puthex(uart_base);
 
   dtb_node* pci = dtb_find_child(node, "pci");
+  size = dtb_get_size_cells_of(pci);
   if(pci){
     dtb_prop* pci_prop = dtb_find_prop(pci, "reg");
-    #if (__riscv_xlen == 64)
-      ecam = be64(((uintn_t*)pci_prop->data)[0]);
-    #elif (__riscv_xlen == 32)
-      ecam = be32(((uintn_t*)pci_prop->data)[0]);
-    #endif
+    ecam = ((uint64_t)be32(((uint32_t*)pci_prop->data)[0]) << (32&(~(!(size%2))))) | be32(((uint32_t*)pci_prop->data)[(1&(size>>1))]);
     init_pcie(); //WIP
   }
 

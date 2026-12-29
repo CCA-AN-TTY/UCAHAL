@@ -102,10 +102,13 @@ void init_spec() {
 }
 
 inline void set_stack_top(reg_t new_stack_top,reg_t old_stack_top) {
+  memcpy((void*)(new_stack_top-STACK_SIZE),(const void*)((uintn_t)old_stack_top-STACK_SIZE),STACK_SIZE);
   reg_t stack_offset;
+  reg_t pre_call_stack;
   asm volatile ("mv %0,sp" : "=r" (stack_offset) :: "memory");
-  stack_offset -= old_stack_top;
-  asm volatile ("mv sp, %0" :: "r"(new_stack_top+stack_offset) : "memory");
+  asm volatile ("mv %0,tp" : "=r" (pre_call_stack) :: "memory");
+  stack_offset = (old_stack_top - (stack_offset));
+  asm volatile ("mv sp, %0" :: "r"(new_stack_top-stack_offset) : "memory");
 } 
 
  inline void set_core_info_ptr(core_info_t* core_info){
