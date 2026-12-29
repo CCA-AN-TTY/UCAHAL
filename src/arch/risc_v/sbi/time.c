@@ -2,7 +2,7 @@
 *
 * THIS FILE IS ON RELEASE STATE. CHANGES OCCUR RARELY.
 * CONTRIBUTORS:
-* <UCAHAL's main developer>
+* UCAHAL's main developer
 *
 */
 

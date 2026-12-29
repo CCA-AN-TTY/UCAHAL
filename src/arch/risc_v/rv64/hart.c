@@ -2,7 +2,7 @@
 *
 * THIS FILE CURRENTLY UNDER WIP STATE
 * DEVELOPERS WORKING ON THIS FILE:
-* <UCAHAL's main developer>
+* UCAHAL's main developer
 *
 */
 #include "hart.h"
