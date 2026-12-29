@@ -8,6 +8,7 @@
 
 typedef void (*void_func_ptr)(void);
 #if defined(__riscv)
+  #define STACK_SIZE 0x2000
   #if (__riscv_xlen == 64)
     #pragma message("RV64 ON")
     typedef unsigned char uint8_t;
@@ -108,7 +109,6 @@ typedef void (*void_func_ptr)(void);
   typedef int ptrdiff_t;
   #define CHAR_BIT 4
   #define B_BIT ((1 << 31))
-  #define INTERRUPT_BIT ((1 << 31))
   #define BIT_LEN 32
   #define PRIOR_BIT_LEN 31
   
@@ -348,6 +348,17 @@ typedef struct __attribute__((aligned(64))) core_info_t {
       uint64_t length;
       uint32_t type;
     } memory_e820_type_t;
+
+    typedef struct __attribute__ ((packed)){
+      uint32_t type;
+      uint32_t size;
+    }mb2_tag;
+
+    typedef struct __attribute__ ((packed)){
+      uint32_t total_size;
+      uint32_t reserved;
+      mb2_tag* mb_2_tags;
+    }mb2_info;
 
     typedef memory_e820_type_t* tsmp_t;
   #endif

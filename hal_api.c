@@ -10,7 +10,7 @@
 #include "ui/ui.h"
 //#include "mapping/mapping.h"
 
-#define STACK_SIZE 0x2000
+
 
 extern char _end[];
 extern char _stack_top[];
@@ -120,11 +120,6 @@ void hal_init(reg_t core_id, tsmp_t tsmp) {
   binit((uintn_t)_end);
   #if defined (__riscv)
     uintn_t new_stack_pointer = (uintn_t)balloc(STACK_SIZE) + STACK_SIZE;
-    memcpy((void*)(new_stack_pointer-STACK_SIZE),(const void*)((uintn_t)_stack_top-STACK_SIZE),STACK_SIZE);
-    console_putln("NEW_STACK POINTER");
-    console_puthex(new_stack_pointer);
-    console_putln("OLD STACK POINTER");
-    console_puthex((uintn_t)_stack_top);
     set_stack_top(new_stack_pointer,(reg_t)_stack_top);
     memset((void*)((uintn_t)_stack_top-STACK_SIZE),0,STACK_SIZE);
   #endif
@@ -134,9 +129,14 @@ void hal_init(reg_t core_id, tsmp_t tsmp) {
   boot_info_t* boot_info = balloc(sizeof(boot_info_t));
   core_info->core_id = core_id;
   core_info->dcache_block_size = 64;
+  console_putln("INIT");
+
   set_core_info_ptr(core_info);
+  console_putln("INIT");
+
   init_parse(tsmp);
 
+  console_putln("TRAP INIT");
   hal_trap_init(core_id, 0);
   console_putln("BALLOC");
   console_putln("INIT SPEC");
