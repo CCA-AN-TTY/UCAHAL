@@ -17,6 +17,16 @@
 extern void test_dtb_core_list(void);
 #endif
 
+static uintn_t get_dtb_val(dtb_prop* property,uintn_t size,uintn_t offset){
+  uintn_t return_val;
+  if(size == 1){
+    return_val = be32(((uint32_t*)property->data)[0 + offset]);
+  }else if(size == 2){
+    return_val = (((uint64_t)be32(((uintn_t*)property->data)[0 + (offset<<1)])) << 32) | (be32(((uintn_t*)property->data)[1 + (offset<<1)]));
+  }
+  return return_val;
+}
+
 static void* copy_get_dtb(uint32_t* dtb) {
   if (be32(dtb[0]) != MAGIC) {
     return NULL;
@@ -39,7 +49,7 @@ static int is_cpu_node(dtb_node* node) {
          name[2] == 'u' && name[3] == '@';
 }
 
-void* core_list_dtb(void) {
+core_list* core_list_dtb(void) {
   dtb_node* cpus = dtb_find("cpus");
   if (cpus == NULL) {
     console_putln("ERROR CPU NODE NOT FOUND");
@@ -97,9 +107,10 @@ void init_parse(tsmp_t dtb) {
   test_dtb_core_list();
 #endif
 
-  void* test = core_list_dtb(); 
-  console_putln("test");
-  console_puthex((uintn_t)test);
+
+
+
+
 
   dtb_node* node = dtb_find("soc");
   dtb_node* serial = dtb_find_child(node, "serial");
@@ -108,12 +119,8 @@ void init_parse(tsmp_t dtb) {
   uintn_t size = dtb_get_size_cells_for(serial);
   console_putln("CELLS SIZE");
   console_puthex(size);
-//size_t dtb_get_addr_cells_of(dtb_node* node);
-//size_t dtb_get_size_cells_of(dtb_node* node);
-//size_t dtb_get_addr_cells_for(dtb_node* node);
-//size_t dtb_get_size_cells_for(dtb_node* node);
 
-  uart_base = ((uint64_t)be32(((uint32_t*)serial_prop->data)[0]) << (32&(~(!(size%2))))) | be32(((uint32_t*)serial_prop->data)[(1&(size>>1))]);
+  uart_base = get_dtb_val(serial_prop,size,0);
   console_putln("UART BASE");
   console_puthex(uart_base);
 
@@ -121,7 +128,7 @@ void init_parse(tsmp_t dtb) {
   size = dtb_get_size_cells_of(pci);
   if(pci){
     dtb_prop* pci_prop = dtb_find_prop(pci, "reg");
-    ecam = ((uint64_t)be32(((uint32_t*)pci_prop->data)[0]) << (32&(~(!(size%2))))) | be32(((uint32_t*)pci_prop->data)[(1&(size>>1))]);
+    ecam = get_dtb_val(pci_prop,size,0);
     init_pcie(); //WIP
   }
 
@@ -142,15 +149,15 @@ static int str_sim(const char* one, const char* two) {
 
 void set_memory(boot_info_t* boot_info) {
   dtb_node* node = dtb_find("memory");
+  core_list* core_list = core_list_dtb(); 
+
+  boot_info->core_amounts = core_list->count;
+
   uintn_t start_addr, memory_length;
+  uintn_t size = dtb_get_size_cells_for(serial);
   dtb_prop* property = dtb_find_prop(node, "reg");
-  #if (__riscv_xlen == 64)
-    start_addr = be64(((uintn_t*)property->data)[0]);
-    memory_length = be64(((uintn_t*)property->data)[1]);
-  #elif (__riscv_xlen == 32)
-    start_addr = be32(((uintn_t*)property->data)[0]);
-    memory_length = be32(((uintn_t*)property->data)[1]);
-  #endif
+  start_addr = get_dtb_val(property,size,0);
+  memory_length = get_dtb_val(property,size,1);
 
   console_putln("MMAP INIT");
   malign(BIT_LEN >> 2);
