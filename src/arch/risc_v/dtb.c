@@ -17,12 +17,12 @@
 extern void test_dtb_core_list(void);
 #endif
 
-static uintn_t get_dtb_val(dtb_prop* property,uintn_t size,uintn_t offset){
+static uintn_t dtb_get_val(dtb_prop* property,uintn_t size,uintn_t offset){
   uintn_t return_val;
   if(size == 1){
     return_val = be32(((uint32_t*)property->data)[0 + offset]);
   }else if(size == 2){
-    return_val = (((uint64_t)be32(((uintn_t*)property->data)[0 + (offset<<1)])) << 32) | (be32(((uintn_t*)property->data)[1 + (offset<<1)]));
+    return_val = (((uint64_t)be32(((uint32_t*)property->data)[0 + (offset<<1)])) << 32) | (be32(((uint32_t*)property->data)[1 + (offset<<1)]));
   }
   return return_val;
 }
@@ -49,7 +49,7 @@ static int is_cpu_node(dtb_node* node) {
          name[2] == 'u' && name[3] == '@';
 }
 
-core_list* core_list_dtb(void) {
+struct core_list* core_list_dtb(void) {
   dtb_node* cpus = dtb_find("cpus");
   if (cpus == NULL) {
     console_putln("ERROR CPU NODE NOT FOUND");
@@ -91,6 +91,14 @@ core_list* core_list_dtb(void) {
   return cores;
 }
 
+typedef struct __attribute__ ((packed)){
+  uintn_t base_addr;
+  uintn_t len;
+  const char* name;
+  const char* compatable;
+}dtb_dev_struct;
+
+
 void init_parse(tsmp_t dtb) {
   void* copy_dtb = copy_get_dtb((uint32_t*)dtb);
 
@@ -107,11 +115,6 @@ void init_parse(tsmp_t dtb) {
   test_dtb_core_list();
 #endif
 
-
-
-
-
-
   dtb_node* node = dtb_find("soc");
   dtb_node* serial = dtb_find_child(node, "serial");
   dtb_prop* serial_prop = dtb_find_prop(serial, "reg");
@@ -120,7 +123,7 @@ void init_parse(tsmp_t dtb) {
   console_putln("CELLS SIZE");
   console_puthex(size);
 
-  uart_base = get_dtb_val(serial_prop,size,0);
+  uart_base = dtb_get_val(serial_prop,size,0);
   console_putln("UART BASE");
   console_puthex(uart_base);
 
@@ -128,11 +131,9 @@ void init_parse(tsmp_t dtb) {
   size = dtb_get_size_cells_of(pci);
   if(pci){
     dtb_prop* pci_prop = dtb_find_prop(pci, "reg");
-    ecam = get_dtb_val(pci_prop,size,0);
+    ecam = dtb_get_val(pci_prop,size,0);
     init_pcie(); //WIP
   }
-
-
 }
 
 static int str_sim(const char* one, const char* two) {
@@ -149,15 +150,15 @@ static int str_sim(const char* one, const char* two) {
 
 void set_memory(boot_info_t* boot_info) {
   dtb_node* node = dtb_find("memory");
-  core_list* core_list = core_list_dtb(); 
+  struct core_list* core_list = core_list_dtb(); 
 
   boot_info->core_amounts = core_list->count;
 
   uintn_t start_addr, memory_length;
-  uintn_t size = dtb_get_size_cells_for(serial);
+  uintn_t size = dtb_get_size_cells_for(node);
   dtb_prop* property = dtb_find_prop(node, "reg");
-  start_addr = get_dtb_val(property,size,0);
-  memory_length = get_dtb_val(property,size,1);
+  start_addr = dtb_get_val(property,size,0);
+  memory_length = dtb_get_val(property,size,1);
 
   console_putln("MMAP INIT");
   malign(BIT_LEN >> 2);
