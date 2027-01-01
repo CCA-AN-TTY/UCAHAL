@@ -1,6 +1,6 @@
 ## UCAHAL Community Contributors Recognition
 
-We are gratefullfor our precious contributors. 
+We are gratefull for our precious contributors. 
 
 Thank you everyone for being part of the UCAHAL community
 
